@@ -3,7 +3,8 @@ import Layout from "../layouts/Layout.astro";
 import { SITE_URL, SITE_NAME, OSS_PROJECTS } from "../data/site";
 
 const title = `Projects — ${SITE_NAME}`;
-const description = "Open source projects and packages.";
+const description =
+  "Projects: mods for Claude Code, a browser fighting game, an analytics parity tester, a net worth tracker and a React timer.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -31,28 +32,46 @@ const jsonLd = {
             <div>
               <p class="pf-project-desc">{p.subtitle}</p>
               <div class="pf-project-links">
-                <a href={p.npm_link} target="_blank" rel="noopener" class="pf-npm-link">
-                  View on npm <span>↗</span>
-                </a>
+                {p.live_link && (
+                  <a href={p.live_link} target="_blank" rel="noopener" class="pf-npm-link">
+                    {p.live_label ?? "View live"} <span>↗</span>
+                  </a>
+                )}
+                {p.npm_link && (
+                  <a href={p.npm_link} target="_blank" rel="noopener" class="pf-npm-link">
+                    View on npm <span>↗</span>
+                  </a>
+                )}
                 <a href={p.github_link} target="_blank" rel="noopener" class="pf-npm-link">
                   View on GitHub <span>↗</span>
                 </a>
               </div>
             </div>
-            <div class="pf-stats">
-              <div class="pf-stat">
-                <span class="pf-stat-value">{p.weekly_downloads}</span>
-                <span class="pf-meta pf-stat-label">Weekly downloads</span>
+            {p.npm_package ? (
+              <div class="pf-stats">
+                <div class="pf-stat">
+                  <span class="pf-stat-value">{p.weekly_downloads}</span>
+                  <span class="pf-meta pf-stat-label">Weekly downloads</span>
+                </div>
+                <div class="pf-stat">
+                  <span class="pf-stat-value">{p.downloads_till_date}</span>
+                  <span class="pf-meta pf-stat-label">Downloads to date</span>
+                </div>
+                <div class="pf-stat">
+                  <span class="pf-stat-value">{p.github_stars}</span>
+                  <span class="pf-meta pf-stat-label">GitHub stars</span>
+                </div>
               </div>
-              <div class="pf-stat">
-                <span class="pf-stat-value">{p.downloads_till_date}</span>
-                <span class="pf-meta pf-stat-label">Downloads to date</span>
-              </div>
-              <div class="pf-stat">
-                <span class="pf-stat-value">{p.github_stars}</span>
-                <span class="pf-meta pf-stat-label">GitHub stars</span>
-              </div>
-            </div>
+            ) : (
+              <ul class="pf-highlights">
+                {p.highlights.map((h) => (
+                  <li class="pf-highlight">
+                    <h3 class="pf-highlight-title">{h.title}</h3>
+                    <p class="pf-highlight-desc">{h.description}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </article>
       ))}
@@ -121,6 +140,26 @@ const jsonLd = {
   }
   .pf-stat-label { margin: 0; }
 
+  .pf-highlights { margin: 0; padding: 0; list-style: none; }
+  .pf-highlight {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    gap: 8px 28px;
+    padding: 18px 0;
+    border-bottom: 1px solid #ececec;
+  }
+  .pf-highlight:first-child { padding-top: 0; }
+  .pf-highlight:last-child { border-bottom: none; padding-bottom: 0; }
+  .pf-highlight-title {
+    margin: 0;
+    font-family: 'Newsreader', serif;
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .pf-highlight-desc { margin: 0; font-size: 15px; line-height: 1.6; color: #3a3a3a; }
+
   @media (max-width: 720px) {
     .pf-stats { grid-template-columns: 1fr 1fr; }
   }
@@ -132,5 +171,6 @@ const jsonLd = {
     .pf-project-links { gap: 16px; }
     .pf-stats { grid-template-columns: 1fr; }
     .pf-stat { padding: 20px; }
+    .pf-highlight { grid-template-columns: 1fr; }
   }
 </style>

@@ -50,12 +50,15 @@ export const SKILLS = [
   },
 ];
 
+type OssStats = { weekly_downloads: string; downloads_till_date: string; github_stars: string };
+
 export const OSS_PROJECTS = OSS_PROJECT_CONFIG.map((project) => {
-  const stats = (ossStats as Record<string, { weekly_downloads: string; downloads_till_date: string; github_stars: string }>)[
-    project.npm_package
-  ];
+  const stats = project.npm_package
+    ? (ossStats as Record<string, OssStats>)[project.npm_package]
+    : undefined;
   return {
     ...project,
+    highlights: project.highlights ?? [],
     weekly_downloads: stats?.weekly_downloads ?? "—",
     downloads_till_date: stats?.downloads_till_date ?? "—",
     github_stars: stats?.github_stars ?? "—",
