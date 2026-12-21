@@ -57,24 +57,28 @@ async function main() {
   > = {};
 
   for (const project of OSS_PROJECT_CONFIG) {
-    console.log(`Updating stats for ${project.npm_package}...`);
+    // Download stats only exist for projects published to npm.
+    const pkg = project.npm_package;
+    if (!pkg) continue;
+
+    console.log(`Updating stats for ${pkg}...`);
 
     const [weekly, total, stars] = await Promise.all([
-      weeklyDownloads(project.npm_package),
-      totalDownloads(project.npm_package),
+      weeklyDownloads(pkg),
+      totalDownloads(pkg),
       githubStars(project.github_repo),
     ]);
 
-    stats[project.npm_package] = {
+    stats[pkg] = {
       weekly_downloads: formatNumber(weekly),
       downloads_till_date: formatNumber(total),
       github_stars: formatNumber(stars),
       updated_at: new Date().toISOString(),
     };
 
-    console.log(`  weekly downloads:    ${stats[project.npm_package].weekly_downloads}`);
-    console.log(`  downloads till date: ${stats[project.npm_package].downloads_till_date}`);
-    console.log(`  github stars:        ${stats[project.npm_package].github_stars}`);
+    console.log(`  weekly downloads:    ${stats[pkg].weekly_downloads}`);
+    console.log(`  downloads till date: ${stats[pkg].downloads_till_date}`);
+    console.log(`  github stars:        ${stats[pkg].github_stars}`);
   }
 
   await Bun.write(STATS_PATH, JSON.stringify(stats, null, 2) + "\n");
